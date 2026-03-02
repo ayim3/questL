@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laura, preciso saber de uma coisa...</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0a0e;
+    --card: #131017;
+    --accent: #e8a0bf;
+    --accent2: #c97db5;
+    --text: #f0eaf4;
+    --muted: #8a7a92;
+    --border: rgba(232,160,191,0.15);
+    --glow: rgba(232,160,191,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 60% 50% at 20% 20%, rgba(201,125,181,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 80% 80%, rgba(232,160,191,0.05) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: -200%;
+    width: 400%;
+    height: 400%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+    animation: grain 8s steps(10) infinite;
+  }
+
+  @keyframes grain {
+    0%, 100% { transform: translate(0, 0); }
+    10% { transform: translate(-2%, -3%); }
+    20% { transform: translate(2%, 1%); }
+    30% { transform: translate(-1%, 3%); }
+    40% { transform: translate(3%, -2%); }
+    50% { transform: translate(-2%, 2%); }
+    60% { transform: translate(1%, -1%); }
+    70% { transform: translate(-3%, 1%); }
+    80% { transform: translate(2%, -3%); }
+    90% { transform: translate(-1%, 2%); }
+  }
+
+  #intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  #intro.hidden {
+    opacity: 0;
+    transform: scale(1.05);
+    pointer-events: none;
+  }
+
+  .intro-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+
+  .intro-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    text-align: center;
+    line-height: 1.1;
+    max-width: 700px;
+    padding: 0 2rem;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.5s forwards;
+  }
+
+  .intro-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .intro-sub {
+    margin-top: 1.5rem;
+    color: var(--muted);
+    font-size: 1rem;
+    text-align: center;
+    max-width: 400px;
+    padding: 0 2rem;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.7s forwards;
+  }
+
+  .intro-btn {
+    margin-top: 3rem;
+    padding: 1rem 2.5rem;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--accent);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.3s ease;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.9s forwards;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .intro-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    z-index: -1;
+  }
+
+  .intro-btn:hover::before { transform: translateX(0); }
+  .intro-btn:hover { color: var(--bg); border-color: var(--accent); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 1.5rem 6rem;
+    opacity: 0;
+    transition: opacity 0.8s ease 0.3s;
+  }
+
+  main.visible { opacity: 1; }
+
+  .site-header {
+    text-align: center;
+    padding: 5rem 0 3rem;
+  }
+
+  .site-header .tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--border);
+    padding: 0.4rem 1rem;
+    border-radius: 50px;
+    margin-bottom: 2rem;
+  }
+
+  .site-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    line-height: 1.15;
+    font-weight: 400;
+  }
+
+  .site-header h1 span {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  .site-header p {
+    margin-top: 1.2rem;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.8;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 3rem 0;
+    color: var(--muted);
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2rem;
+    margin-bottom: 1.2rem;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .question-card:hover {
+    border-color: rgba(232,160,191,0.35);
+    box-shadow: 0 0 30px var(--glow);
+  }
+
+  .question-card.answered {
+    border-color: rgba(232,160,191,0.5);
+  }
+
+  .q-number {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.8rem;
+    display: block;
+  }
+
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+
+  .q-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .q-opt {
+    padding: 0.6rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .q-opt:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--glow);
+  }
+
+  .q-opt.selected {
+    border-color: var(--accent);
+    background: rgba(232,160,191,0.12);
+    color: var(--accent);
+  }
+
+  .meter-wrap {
+    margin-top: 1.2rem;
+    display: none;
+  }
+
+  .question-card.answered .meter-wrap {
+    display: block;
+  }
+
+  .meter-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .meter-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 2px;
+    width: 0;
+    transition: width 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  #result-section {
+    display: none;
+    margin-top: 3rem;
+  }
+
+  #result-section.visible { display: block; }
+
+  .result-card {
+    background: var(--card);
+    border: 1px solid rgba(232,160,191,0.4);
+    border-radius: 12px;
+    padding: 3rem 2.5rem;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(232,160,191,0.06);
+    animation: fadeUp 0.8s forwards;
+  }
+
+  .result-emoji {
+    font-size: 3.5rem;
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+
+  .result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    margin-bottom: 1.2rem;
+    color: var(--accent);
+  }
+
+  .result-text {
+    color: var(--muted);
+    line-height: 1.9;
+    font-size: 1rem;
+    max-width: 550px;
+    margin: 0 auto 2rem;
+  }
+
+  .result-score-wrap {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 1.5rem 0;
+  }
+
+  .result-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .result-score-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .letter {
+    margin-top: 2.5rem;
+    background: rgba(232,160,191,0.04);
+    border-left: 2px solid var(--accent);
+    padding: 2rem;
+    border-radius: 0 6px 6px 0;
+    text-align: left;
+  }
+
+  .letter p {
+    color: var(--text);
+    line-height: 1.9;
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+  }
+
+  .letter p:last-child { margin-bottom: 0; }
+
+  .letter .sig {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: var(--accent);
+    font-size: 1.1rem;
+  }
+
+  .reset-btn {
+    margin-top: 2rem;
+    padding: 0.8rem 2rem;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+  }
+
+  .reset-btn:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .progress-top {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    width: 0%;
+    transition: width 0.5s ease;
+    z-index: 50;
+  }
+
+  .floating-heart {
+    position: fixed;
+    pointer-events: none;
+    font-size: 1.2rem;
+    animation: floatHeart 1.5s ease-out forwards;
+    z-index: 200;
+  }
+
+  @keyframes floatHeart {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-80px) scale(0.5); }
+  }
+
+  @media (max-width: 600px) {
+    .q-options { flex-direction: column; }
+    .q-opt { width: 100%; text-align: center; }
+    .result-card { padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-top" id="progressBar"></div>
+
+<!-- INTRO -->
+<div id="intro">
+  <div class="intro-label">Uma pergunta honesta de coração aberto</div>
+  <h2 class="intro-title">
+    <em>Laura</em>, eu queria
+    <br>te perguntar uma coisa.
+  </h2>
+  <p class="intro-sub">
+    Às vezes fico na dúvida e não sei bem como perguntar.
+    Então resolvi fazer isso. Responde com sinceridade? 😅
+  </p>
+  <button class="intro-btn" onclick="startSite()">Vamos nessa →</button>
+</div>
+
+<!-- MAIN -->
+<main id="main">
+  <header class="site-header">
+    <span class="tag">Para: Laura, de coração</span>
+    <h1>Eu tô sendo <span>demais</span>?</h1>
+    <p>Responde com sinceridade. Prometo que consigo lidar. Acho. 😅</p>
+  </header>
+
+  <div class="divider">As perguntas</div>
+
+  <div id="questions-container"></div>
+
+  <div id="result-section">
+    <div class="divider">Resultado</div>
+    <div class="result-card" id="resultCard">
+      <span class="result-emoji" id="resultEmoji"></span>
+      <div class="result-score-wrap">
+        <span class="result-score" id="resultScore"></span>
+        <span class="result-score-label">nível de "demais"</span>
+      </div>
+      <h2 class="result-title" id="resultTitle"></h2>
+      <p class="result-text" id="resultText"></p>
+      <div class="letter" id="resultLetter"></div>
+      <button class="reset-btn" onclick="resetQuiz()">↩ Refazer</button>
+    </div>
+  </div>
+</main>
+
+<script>
+const questions = [
+  {
+    id: 1,
+    text: "Quando meu nome aparece no seu celular, sua primeira reação é...",
+    options: [
+      { text: "Um sorrisinho involuntário 🙂", score: 0 },
+      { text: "Neutro, como qualquer outra notificação", score: 1 },
+      { text: "Um suspiro de 'lá vem ele de novo'", score: 3 },
+      { text: "Vontade imediata de colocar no modo avião", score: 5 },
+    ]
+  },
+  {
+    id: 2,
+    text: "A frequência com que eu te mando mensagem parece...",
+    options: [
+      { text: "Boa, é recíproco e natural", score: 0 },
+      { text: "Um pouquinho acima do ideal, mas suportável", score: 2 },
+      { text: "Muito — tipo notificação de banco, toda hora", score: 4 },
+      { text: "Um DDoS emocional. Sem parar.", score: 5 },
+    ]
+  },
+  {
+    id: 3,
+    text: "Quando eu faço uma piada ou mando um meme, você geralmente sente...",
+    options: [
+      { text: "Graça de verdade — ri junto 😄", score: 0 },
+      { text: "É engraçado, mas às vezes é demais de uma vez", score: 1 },
+      { text: "Cansaço — muita coisa pra reagir", score: 3 },
+      { text: "Obrigação de responder. Que pesado.", score: 5 },
+    ]
+  },
+  {
+    id: 4,
+    text: "Quando eu falo sobre algo que gosto muito, você sente...",
+    options: [
+      { text: "Curiosidade genuína, acho interessante ouvi-lo", score: 0 },
+      { text: "É legal, mas às vezes é longo demais", score: 2 },
+      { text: "Cansaço, porque acontece com muita frequência", score: 3 },
+      { text: "Vontade de mudar de assunto logo", score: 5 },
+    ]
+  },
+  {
+    id: 5,
+    text: "O nível de atenção que eu te dou comparado ao que você quer receber é...",
+    options: [
+      { text: "Na medida certa — gosto disso ✓", score: 0 },
+      { text: "Um pouco acima, mas nada grave", score: 2 },
+      { text: "Muito intenso — farol ligado o tempo todo", score: 3 },
+      { text: "Spotlight permanente. Não tem respiro.", score: 5 },
+    ]
+  },
+  {
+    id: 6,
+    text: "Quando eu te mando uma música, um vídeo ou um post dizendo 'isso me lembrou de você', você sente...",
+    options: [
+      { text: "Carinho — gosto de saber que fui lembrada 🌸", score: 0 },
+      { text: "É bonito, mas acontece com tanta frequência que perde o peso", score: 2 },
+      { text: "Pressão de reagir bem sempre", score: 3 },
+      { text: "Tudo me lembra dele? Como assim? 😅", score: 5 },
+    ]
+  },
+  {
+    id: 7,
+    text: "No geral, como é a sensação da minha presença na sua vida?",
+    options: [
+      { text: "Leve, gostosa — quero que continue", score: 0 },
+      { text: "Legal, mas às vezes pesa um pouco", score: 2 },
+      { text: "Às vezes sufocante, precisa de menos", score: 4 },
+      { text: "Cansativo, honestamente", score: 5 },
+    ]
+  },
+];
+
+let answers = {};
+let answeredCount = 0;
+
+function startSite() {
+  document.getElementById('intro').classList.add('hidden');
+  document.getElementById('main').classList.add('visible');
+}
+
+function renderQuestions() {
+  const container = document.getElementById('questions-container');
+  questions.forEach(q => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `card-${q.id}`;
+    card.innerHTML = `
+      <span class="q-number">Pergunta ${q.id} de ${questions.length}</span>
+      <p class="q-text">${q.text}</p>
+      <div class="q-options">
+        ${q.options.map((opt, i) => `
+          <button class="q-opt" onclick="selectOption(${q.id}, ${i}, ${opt.score}, this)">
+            ${opt.text}
+          </button>
+        `).join('')}
+      </div>
+      <div class="meter-wrap">
+        <div class="meter-label">Nível desta resposta</div>
+        <div class="meter-bar"><div class="meter-fill" id="meter-${q.id}"></div></div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function selectOption(qId, optIdx, score, btn) {
+  const card = document.getElementById(`card-${qId}`);
+  const opts = card.querySelectorAll('.q-opt');
+  const wasAnswered = !!answers[qId];
+  
+  opts.forEach(o => o.classList.remove('selected'));
+  btn.classList.add('selected');
+  
+  if (!wasAnswered) answeredCount++;
+  answers[qId] = score;
+
+  card.classList.add('answered');
+
+  const pct = (score / 5) * 100;
+  setTimeout(() => {
+    document.getElementById(`meter-${qId}`).style.width = pct + '%';
+  }, 50);
+
+  updateProgress();
+  spawnHeart(btn);
+
+  if (answeredCount === questions.length) {
+    setTimeout(showResult, 600);
+  }
+}
+
+function updateProgress() {
+  const pct = (answeredCount / questions.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+function spawnHeart(el) {
+  const rect = el.getBoundingClientRect();
+  const heart = document.createElement('div');
+  heart.className = 'floating-heart';
+  heart.textContent = ['💗','✨','🌸','💫'][Math.floor(Math.random()*4)];
+  heart.style.left = (rect.left + rect.width/2) + 'px';
+  heart.style.top = (rect.top + window.scrollY) + 'px';
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 1500);
+}
+
+function showResult() {
+  const total = Object.values(answers).reduce((a, b) => a + b, 0);
+  const max = questions.length * 5;
+  const pct = Math.round((total / max) * 100);
+
+  const section = document.getElementById('result-section');
+  section.classList.add('visible');
+
+  let emoji, title, text, letter;
+
+  if (pct <= 20) {
+    emoji = '🌙';
+    title = 'Tô na medida certa 🥹';
+    text = 'Que alívio. Parece que minha presença é algo tranquilo e bom pra você. Quero que continue sendo assim — leve, genuíno, sem peso.';
+    letter = `<p>Laura,</p><p>Fico muito feliz em saber isso. Quero que a minha presença seja sempre assim: boa, leve, sem te sufocar. Se algum dia mudar, me fala direto, prometo ouvir sem drama.</p><p class="sig">Com muito carinho 💙</p>`;
+  } else if (pct <= 45) {
+    emoji = '🌸';
+    title = 'Levinho a mais, mas ok';
+    text = 'Às vezes passo um pouco do ponto, mas nada que cause alarme real. Uma conversa honesta resolve e eu tô mais do que disposto a ter essa conversa com você.';
+    letter = `<p>Laura,</p><p>Se às vezes pareço intenso demais, pode me dizer. Sério. Não tenho medo de ajustar, quero saber como você se sente de verdade, porque sua opinião importa mais do que qualquer coisa pra mim.</p><p class="sig">Aberto ao que você sentir 💙</p>`;
+  } else if (pct <= 70) {
+    emoji = '😬';
+    title = 'Tô exagerando um pouco...';
+    text = 'Ok, então sim, às vezes passo dos limites sem perceber. Não é intencional, mas entendo que pode pesar. Obrigado por ser honesta sobre isso.';
+    letter = `<p>Laura,</p><p>Obrigado pela honestidade, de verdade. Se eu tô sendo demais, peço desculpa. Às vezes a ansiedade fala mais alto que o bom senso. Não é pra te sufocar, é só porque me importo muito. Mas vou trabalhar nisso, prometo.</p><p class="sig">Tentando melhorar por você 💙</p>`;
+  } else {
+    emoji = '🚨';
+    title = 'Ok... preciso respirar.';
+    text = 'Parece que tá pesado de verdade. Eu não queria que fosse assim. Isso não significa que não tem jeito, só que a gente precisa conversar de verdade.';
+    letter = `<p>Laura,</p><p>Se chegou nesse nível, sinto muito. Você merecia ter conseguido me falar antes e eu precisava estar mais aberto a ouvir. Ninguém deveria se sentir sufocada. Se você quiser conversar sobre isso, sem drama e sem julgamento, eu tô aqui. Prometo não entrar em colapso.</p><p class="sig">Sendo honesto também 💙</p>`;
+  }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultScore').textContent = pct + '%';
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultText').textContent = text;
+  document.getElementById('resultLetter').innerHTML = letter;
+
+  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Envia para Formspree silenciosamente
+  const formData = new FormData();
+  formData.append('resultado', title);
+  formData.append('percentual', pct + '%');
+  questions.forEach(q => {
+    const ans = answers[q.id];
+    const opt = q.options.find(o => o.score === ans);
+    formData.append(`P${q.id}: ${q.text}`, opt ? opt.text : 'sem resposta');
+  });
+
+  fetch('https://formspree.io/f/xjgeqrkg', {
+    method: 'POST',
+    body: formData,
+    headers: { 'Accept': 'application/json' }
+  });
+}
+
+function resetQuiz() {
+  answers = {};
+  answeredCount = 0;
+  document.getElementById('questions-container').innerHTML = '';
+  document.getElementById('result-section').classList.remove('visible');
+  document.getElementById('progressBar').style.width = '0%';
+  renderQuestions();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderQuestions();
+</script>
+</body>
+</html>
